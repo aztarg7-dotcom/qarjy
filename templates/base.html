@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Qarjy Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=qarjy-logo-3">
+</head>
+<body class="{% if user.is_authenticated %}app-shell{% else %}public-shell{% endif %}">
+  <header class="topbar">
+    <a class="brand logo-lockup" href="{% url 'dashboard' %}" aria-label="Qarjy tracker">
+      <span class="brand-mark logo-icon" aria-hidden="true">
+        <span class="logo-card"></span>
+        <span class="logo-card-line"></span>
+        <span class="logo-smile"></span>
+        <span class="logo-spark-line"></span>
+        <span class="logo-spark"></span>
+      </span>
+      <span class="brand-copy logo-wordmark">
+        <span class="brand-name">Qarjy</span>
+        <span class="brand-tagline">tracker</span>
+      </span>
+    </a>
+
+    {% if user.is_authenticated %}
+      <nav class="top-nav" aria-label="Основная навигация">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <span class="top-icon grid-icon"></span>
+          <span>Обзор</span>
+        </a>
+        <a href="{% url 'expense_create' %}" class="{% if request.resolver_match.url_name == 'expense_create' or request.resolver_match.url_name == 'income_create' or request.resolver_match.url_name == 'goal_create' %}active{% endif %}">
+          <span class="top-icon plus-icon">+</span>
+          <span>Добавить</span>
+        </a>
+        <a href="{% url 'category_list' %}" class="{% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="top-icon tag-icon"></span>
+          <span>Категории</span>
+        </a>
+        <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+          <span class="top-icon user-icon"></span>
+          <span>Профиль</span>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="bot-status" href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">
+          <span class="status-dot"></span>
+          Бот подключен
+          <span class="telegram-mini">↗</span>
+        </a>
+        <form method="post" action="{% url 'logout' %}" class="user-menu-form">
+          {% csrf_token %}
+          <button class="user-menu" type="submit" aria-label="Выйти" title="Выйти">
+            <span class="avatar-dot"></span>
+            <span class="chevron">⌄</span>
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <nav class="top-nav public-nav" aria-label="Навигация">
+        <a href="{% url 'login' %}" class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}">Войти</a>
+        <a href="{% url 'register' %}" class="public-cta">Создать аккаунт</a>
+      </nav>
+    {% endif %}
+  </header>
+
+  {% if user.is_authenticated %}
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Разделы">
+        <nav class="side-nav">
+          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <span class="side-icon home-icon"></span>
+            Обзор
+          </a>
+          <a href="{% url 'transactions' %}" class="{% if request.resolver_match.url_name == 'transactions' %}active{% endif %}">
+            <span class="side-icon card-icon"></span>
+            Транзакции
+          </a>
+          <a href="{% url 'budgets' %}" class="{% if request.resolver_match.url_name == 'budgets' %}active{% endif %}">
+            <span class="side-icon clock-icon"></span>
+            Бюджеты
+          </a>
+          <a href="{% url 'goals' %}" class="{% if request.resolver_match.url_name == 'goals' %}active{% endif %}">
+            <span class="side-icon target-icon"></span>
+            Цели
+          </a>
+          <a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+            <span class="side-icon chart-icon"></span>
+            Отчёты
+          </a>
+          <a href="{% url 'settings_page' %}" class="{% if request.resolver_match.url_name == 'settings_page' %}active{% endif %}">
+            <span class="side-icon settings-icon"></span>
+            Настройки
+          </a>
+        </nav>
+
+        <div class="telegram-card">
+          <span class="telegram-badge">↗</span>
+          <strong>Telegram-бот</strong>
+          <p>Добавляйте расходы прямо в Telegram</p>
+          <a href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">Открыть бота</a>
+        </div>
+      </aside>
+
+      <main class="page">
+  {% else %}
+    <main class="page public-page">
+  {% endif %}
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user.is_authenticated %}
+    </div>
+  {% endif %}
+</body>
+</html>

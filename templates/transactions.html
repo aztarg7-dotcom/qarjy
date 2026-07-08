@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Транзакции{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">История</p>
+    <h1>Транзакции</h1>
+    <p>Все расходы и доходы пользователя.</p>
+  </div>
+  <div class="inline-actions">
+    <a class="primary-action" href="{% url 'expense_create' %}">+ Расход</a>
+    <a class="secondary-action" href="{% url 'income_create' %}">+ Доход</a>
+  </div>
+</section>
+
+<form class="filters compact-filters" method="get">
+  <button name="period" value="today" class="{% if period == 'today' %}active{% endif %}">День</button>
+  <button name="period" value="month" class="{% if period == 'month' %}active{% endif %}">Месяц</button>
+  <button name="period" value="year" class="{% if period == 'year' %}active{% endif %}">Год</button>
+  <label>С <input type="date" name="start" value="{{ start }}"></label>
+  <label>До <input type="date" name="end" value="{{ end }}"></label>
+  <button name="period" value="custom" type="submit">Показать</button>
+</form>
+
+<section class="widget">
+  <div class="widget-title">
+    <h2>Последние операции</h2>
+    <strong>{{ total|money }} тг</strong>
+  </div>
+  {% if operations %}
+    <div class="transactions-table full-table">
+      <div class="table-head">
+        <span>Дата</span>
+        <span>Описание</span>
+        <span>Тип</span>
+        <span>Сумма</span>
+        <span>Источник</span>
+        <span></span>
+      </div>
+      {% for operation in operations %}
+        <div class="table-row {% if operation.kind == 'income' %}income-row{% endif %}">
+          <span>{{ operation.date|date:"d M. Y" }} <small>{{ operation.date|date:"H:i" }}</small></span>
+          <strong>{{ operation.title }}</strong>
+          <span class="category-pill" style="--pill-color: {% if operation.kind == 'income' %}#12b76a{% else %}{{ operation.category.color|default:'#12b76a' }}{% endif %}">
+            {% if operation.kind == 'income' %}Доход{% else %}{{ operation.category.name|default:"Без категории" }}{% endif %}
+          </span>
+          <strong>{% if operation.kind == 'income' %}+{% endif %}{{ operation.amount|money }} тг</strong>
+          <span>{{ operation.source }}</span>
+          <details class="row-actions">
+            <summary class="row-menu" title="Действия с операцией">⋮</summary>
+            <div class="row-actions-panel">
+              {% if operation.kind == 'expense' %}
+                <form class="row-edit-form" method="post" action="{% url 'expense_quick_update' operation.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <label>
+                    <span>Сумма</span>
+                    <input type="number" name="amount" min="0.01" step="0.01" value="{{ operation.amount }}">
+                  </label>
+                  <label>
+                    <span>Время</span>
+                    <input type="datetime-local" name="spent_at" value="{{ operation.date|date:'Y-m-d\TH:i' }}">
+                  </label>
+                  <button class="row-save-button" type="submit">Сохранить</button>
+                </form>
+              {% endif %}
+              <form class="row-delete-form" method="post" action="{% url operation.delete_url operation.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="row-delete-button" type="submit">Удалить</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Расходов пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}

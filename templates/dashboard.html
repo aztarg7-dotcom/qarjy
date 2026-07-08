@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Обзор расходов{% endblock %}
+
+{% block content %}
+<section class="dashboard-board">
+  <section class="overview-grid">
+    <article class="chart-card">
+      <div class="motion-details" aria-hidden="true">
+        <span class="motion-chip motion-chip-qr">QR</span>
+        <span class="motion-chip motion-chip-status">Расход сохранён</span>
+        <span class="motion-chip motion-chip-tg">Telegram</span>
+        <span class="motion-chip motion-chip-auto">Авто-категория</span>
+        <span class="motion-dot motion-dot-one"></span>
+        <span class="motion-dot motion-dot-two"></span>
+      </div>
+      <div class="chart-header">
+        <div>
+          <h1>Ваши расходы</h1>
+          <a class="month-select" href="{% url 'dashboard' %}?period=month">{{ period_caption }} <span>⌄</span></a>
+        </div>
+        <form class="period-tabs" method="get">
+          <button name="period" value="today" class="{% if period == 'today' %}active{% endif %}">День</button>
+          <button name="period" value="month" class="{% if period == 'month' %}active{% endif %}">Месяц</button>
+          <button name="period" value="year" class="{% if period == 'year' %}active{% endif %}">Год</button>
+        </form>
+      </div>
+
+      <div class="expense-total">{{ total|money }} тг</div>
+      <p class="expense-change">{{ change_text }}</p>
+
+      <div class="line-chart" aria-label="График расходов за месяц">
+        <svg viewBox="0 0 580 132" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#12b76a" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#12b76a" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <g class="chart-grid">
+            {% for tick in chart.y_ticks %}
+              <line x1="54" y1="{{ tick.y }}" x2="552" y2="{{ tick.y }}" />
+            {% endfor %}
+          </g>
+          <g class="chart-axis">
+            {% for tick in chart.y_ticks %}
+              <text class="chart-y-label" x="42" y="{{ tick.y }}">{{ tick.label }}</text>
+            {% endfor %}
+            {% for tick in chart.x_ticks %}
+              <text class="chart-x-label" text-anchor="{{ tick.anchor }}" x="{{ tick.x }}" y="124">{{ tick.label }}</text>
+            {% endfor %}
+          </g>
+          <path class="chart-area" d="{{ chart.area_d }}" />
+          <path class="chart-line" d="{{ chart.path_d }}" />
+          <circle cx="{{ chart.last_x }}" cy="{{ chart.last_y }}" r="3.5" fill="#12b76a" />
+        </svg>
+      </div>
+    </article>
+
+    <aside class="balance-card">
+      <form class="balance-period-form" method="get">
+        <label>
+          <span class="calendar-icon"></span>
+          <input type="date" name="start" value="{{ start }}">
+        </label>
+        <label>
+          <input type="date" name="end" value="{{ end }}">
+        </label>
+        <button name="period" value="custom" type="submit">Период</button>
+      </form>
+      <dl class="balance-list">
+        <div>
+          <dt>Зарплата</dt>
+          <dd>{{ monthly_salary|money }} тг</dd>
+        </div>
+        <div>
+          <dt>Доходы</dt>
+          <dd class="positive">{{ income_total|money }} тг</dd>
+        </div>
+        <div>
+          <dt>Расходы</dt>
+          <dd>{{ total|money }} тг</dd>
+        </div>
+        <div>
+          <dt>Баланс</dt>
+          <dd class="blue-value">{{ balance_total|money }} тг</dd>
+        </div>
+      </dl>
+      <form class="salary-inline" method="post" action="{% url 'salary_update' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="number" name="monthly_salary" min="0" step="0.01" inputmode="decimal" value="{{ monthly_salary }}" placeholder="Зарплата">
+        <button type="submit">Сохранить ЗП</button>
+      </form>
+      <div class="balance-actions">
+        <a class="add-expense-main" href="{% url 'expense_create' %}">+ Расход</a>
+        <a class="add-income-main" href="{% url 'income_create' %}">+ Доход</a>
+        <a class="add-goal-main" href="{% url 'goal_create' %}">+ Цель</a>
+      </div>
+    </aside>
+  </section>
+
+  <section class="middle-grid">
+    <article class="widget category-widget">
+      <div class="widget-title">
+        <h2>По категориям</h2>
+      </div>
+      <div class="category-content">
+        <div class="donut-wrap">
+          <div class="donut-chart" style="--donut-gradient: {{ donut.gradient }}" aria-hidden="true">
+            <div>
+              <strong>{{ total|money }} тг</strong>
+              <span>Всего</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-legend">
+          {% if by_category %}
+            {% for item in by_category|slice:":4" %}
+              <div class="legend-row">
+                <span class="legend-name">
+                  <i style="background: {{ item.category__color|default:'#12b76a' }}"></i>
+                  {{ item.category__name|default:"Без категории" }}
+                </span>
+                <strong>{{ item.total|money }} тг</strong>
+                <small>{{ item.percent }}%</small>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="legend-row">
+              <span class="legend-name"><i></i>Еда</span>
+              <strong>18 500 тг</strong>
+              <small>38%</small>
+            </div>
+            <div class="legend-row">
+              <span class="legend-name"><i></i>Проезд</span>
+              <strong>7 200 тг</strong>
+              <small>15%</small>
+            </div>
+          {% endif %}
+          <a class="small-link" href="{% url 'category_list' %}">Все категории <span>→</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="widget telegram-widget">
+      <div class="widget-title">
+        <h2>Быстрый расход</h2>
+        <a class="telegram-float" href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">↗</a>
+      </div>
+      <div class="telegram-feed">
+        {% for expense in recent_expenses|slice:":3" %}
+          <div class="telegram-message">
+            <span class="tg-avatar">{% cycle "T" "E" "D" %}</span>
+            <div class="tg-bubble">
+              <strong>{{ expense.title }} → {{ expense.category.name|default:"Категория" }}</strong>
+              <small>{{ expense.spent_at|date:"H:i" }}</small>
+            </div>
+          </div>
+        {% empty %}
+          <div class="telegram-message">
+            <span class="tg-avatar">T</span>
+            <div class="tg-bubble">
+              <strong>такси 1200 → Проезд</strong>
+              <small>11:23</small>
+            </div>
+          </div>
+          <div class="telegram-message">
+            <span class="tg-avatar">E</span>
+            <div class="tg-bubble">
+              <strong>бургер 2500 → Еда</strong>
+              <small>12:45</small>
+            </div>
+          </div>
+          <div class="telegram-message">
+            <span class="tg-avatar">D</span>
+            <div class="tg-bubble">
+              <strong>квартира 15000 → Дом</strong>
+              <small>14:02</small>
+            </div>
+          </div>
+        {% endfor %}
+        <form class="bot-input" method="post" action="{% url 'quick_add_expense' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="text" name="text" placeholder="Например: такси 1200" aria-label="Быстро добавить расход">
+          <button type="submit">➤</button>
+        </form>
+      </div>
+    </article>
+  </section>
+
+  <section class="widget transactions-widget">
+    <div class="widget-title">
+      <h2>Последние расходы</h2>
+    </div>
+    {% if recent_expenses %}
+      <div class="transactions-table">
+        <div class="table-head">
+          <span>Дата</span>
+          <span>Описание</span>
+          <span>Категория</span>
+          <span>Сумма</span>
+          <span>Источник</span>
+          <span></span>
+        </div>
+        {% for expense in recent_expenses|slice:":5" %}
+          <div class="table-row">
+            <span>{{ expense.spent_at|date:"d M. Y" }} <small>{{ expense.spent_at|date:"H:i" }}</small></span>
+            <strong>{{ expense.title }}</strong>
+            <span class="category-pill" style="--pill-color: {{ expense.category.color|default:'#12b76a' }}">
+              {{ expense.category.name|default:"Без категории" }}
+            </span>
+            <strong>{{ expense.amount|money }} тг</strong>
+            <span class="payment-pill source-pill">
+              {{ expense.get_source_display }}
+            </span>
+            <details class="row-actions">
+              <summary class="row-menu" title="Действия с расходом">⋮</summary>
+              <div class="row-actions-panel">
+                <form class="row-edit-form" method="post" action="{% url 'expense_quick_update' expense.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <label>
+                    <span>Сумма</span>
+                    <input type="number" name="amount" min="0.01" step="0.01" value="{{ expense.amount }}">
+                  </label>
+                  <label>
+                    <span>Время</span>
+                    <input type="datetime-local" name="spent_at" value="{{ expense.spent_at|date:'Y-m-d\TH:i' }}">
+                  </label>
+                  <button class="row-save-button" type="submit">Сохранить</button>
+                </form>
+                <form class="row-delete-form" method="post" action="{% url 'expense_delete' expense.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button class="row-delete-button" type="submit">Удалить</button>
+                </form>
+              </div>
+            </details>
+          </div>
+        {% endfor %}
+      </div>
+      <a class="show-all" href="{% url 'transactions' %}">Показать все расходы <span>⌄</span></a>
+    {% else %}
+      <p class="empty">Пока пусто. Добавьте первый расход через сайт или Telegram.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

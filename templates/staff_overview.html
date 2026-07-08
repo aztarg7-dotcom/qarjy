@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-обзор{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div class="hero-copy">
+    <div>
+      <p class="eyebrow">Только superuser</p>
+      <h1>Админ-обзор</h1>
+    </div>
+    <p>Сводка по пользователям и последним расходам в системе.</p>
+    <div class="hero-actions">
+      <a class="primary-action" href="{% url 'admin:index' %}">Django admin</a>
+    </div>
+  </div>
+
+  <aside class="total-card">
+    <div class="total-label">
+      <span>Всего расходов</span>
+      <span class="pill">{{ user_count }} пользователей</span>
+    </div>
+    <p class="hero-total">{{ total_spend }} тг</p>
+    <div class="mini-ledger" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </aside>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Пользователи</h2>
+        <p>Последние зарегистрированные аккаунты.</p>
+      </div>
+      <span class="pill">{{ user_count }}</span>
+    </div>
+    <div class="table-list">
+      {% for account in users %}
+        <article class="user-row">
+          <div>
+            <strong>{{ account.username }}</strong>
+            <span>{{ account.email|default:"email не указан" }}</span>
+          </div>
+          <small>{{ account.expense_count }} расходов</small>
+          <strong class="amount">{{ account.expense_total|default:"0.00" }} тг</strong>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Последние траты</h2>
+        <p>Свежие операции по всем пользователям.</p>
+      </div>
+    </div>
+    <div class="table-list">
+      {% for expense in recent %}
+        <article class="user-row">
+          <div>
+            <strong>{{ expense.owner.username }}</strong>
+            <span>{{ expense.title }} · {{ expense.category.name|default:"Без категории" }}</span>
+          </div>
+          <strong class="amount">{{ expense.amount }} тг</strong>
+        </article>
+      {% empty %}
+        <p class="empty">Пока нет расходов.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

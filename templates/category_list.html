@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Категории{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">Настройка</p>
+    <h1>Категории</h1>
+    <p>Создавайте свои группы расходов и задавайте слова, по которым сервис будет узнавать покупки автоматически.</p>
+  </div>
+  <a class="primary-action" href="{% url 'category_create' %}">+ Новая категория</a>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Ваши категории</h2>
+      <p>Цвет помогает быстро считывать расходы на дашборде.</p>
+    </div>
+  </div>
+  <div class="table-list">
+    {% for category in categories %}
+      <article class="category-item">
+        <span class="dot large" style="background: {{ category.color }}"></span>
+        <div>
+          <strong>{{ category.name }}</strong>
+          <span>{{ category.keywords|default:"Ключевые слова не заданы" }}</span>
+        </div>
+        <small>{{ category.expense_count }} расходов</small>
+        <a class="secondary-action" href="{% url 'category_update' category.pk %}">Изменить</a>
+        <form method="post" action="{% url 'category_delete' category.pk %}">
+          {% csrf_token %}
+          <button class="text-danger" type="submit">Удалить</button>
+        </form>
+      </article>
+    {% empty %}
+      <p class="empty">Категорий пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

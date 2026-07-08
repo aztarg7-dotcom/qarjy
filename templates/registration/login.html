@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">С возвращением</p>
+  <h1>Войти в аккаунт</h1>
+  <p class="muted">Продолжите вести расходы, проверять категории и подключать Telegram-бота.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="primary-action full" type="submit">Войти</button>
+  </form>
+  <p class="muted">Нет аккаунта? <a href="{% url 'register' %}">Создать аккаунт</a></p>
+</section>
+{% endblock %}

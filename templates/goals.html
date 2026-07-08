@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Цели{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">Накопления</p>
+    <h1>Цели</h1>
+    <p>Создавайте свои цели, указывайте нужную сумму и сколько уже накоплено.</p>
+  </div>
+  <a class="primary-action" href="{% url 'goal_create' %}">+ Новая цель</a>
+</section>
+
+{% if goals %}
+  <section class="goal-grid">
+    {% for goal in goals %}
+      <article class="goal-card">
+        <span class="goal-badge">{{ goal.progress_percent }}%</span>
+        <h2>{{ goal.name }}</h2>
+        <p>{{ goal.saved_amount|money }} тг из {{ goal.target_amount|money }} тг</p>
+        {% if goal.deadline %}
+          <small>Срок: {{ goal.deadline|date:"d.m.Y" }}</small>
+        {% endif %}
+        <div class="progress-track">
+          <span style="width: {{ goal.progress_percent }}%"></span>
+        </div>
+        <div class="goal-actions">
+          <a class="secondary-action" href="{% url 'goal_update' goal.pk %}">Изменить</a>
+          <form method="post" action="{% url 'goal_delete' goal.pk %}">
+            {% csrf_token %}
+            <button class="text-danger" type="submit">Удалить</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="panel">
+    <p class="empty">Целей пока нет. Создайте первую цель, например “отпуск” или “подушка”.</p>
+  </section>
+{% endif %}
+{% endblock %}

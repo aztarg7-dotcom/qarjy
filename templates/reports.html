@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Отчёты{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">Аналитика</p>
+    <h1>Отчёты</h1>
+    <p>Сводка расходов, категорий и динамики за выбранный период.</p>
+  </div>
+  <a class="primary-action" href="{% url 'transactions' %}">Открыть транзакции</a>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Расходы периода</span>
+    <strong>{{ total|money }} тг</strong>
+  </article>
+  <article class="stat-card">
+    <span>Всего операций</span>
+    <strong>{{ expense_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Доходов добавлено</span>
+    <strong>{{ income_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Категорий</span>
+    <strong>{{ category_count }}</strong>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="widget page-widget">
+    <div class="widget-title">
+      <h2>График расходов</h2>
+    </div>
+    <div class="line-chart report-chart" aria-label="График расходов">
+      <svg viewBox="0 0 560 116" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#12b76a" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#12b76a" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <g class="chart-grid">
+          <line x1="28" y1="8" x2="552" y2="8" />
+          <line x1="28" y1="28" x2="552" y2="28" />
+          <line x1="28" y1="48" x2="552" y2="48" />
+          <line x1="28" y1="68" x2="552" y2="68" />
+          <line x1="28" y1="88" x2="552" y2="88" />
+          <line x1="28" y1="108" x2="552" y2="108" />
+        </g>
+        <path class="chart-area" d="{{ chart.area_d }}" />
+        <path class="chart-line" d="{{ chart.path_d }}" />
+        <circle cx="{{ chart.last_x }}" cy="{{ chart.last_y }}" r="3.5" fill="#12b76a" />
+      </svg>
+    </div>
+  </article>
+
+  <article class="widget page-widget">
+    <div class="widget-title">
+      <h2>Категории</h2>
+    </div>
+    <div class="category-legend report-legend">
+      {% for item in by_category %}
+        <div class="legend-row">
+          <span class="legend-name">
+            <i style="background: {{ item.category__color|default:'#12b76a' }}"></i>
+            {{ item.category__name|default:"Без категории" }}
+          </span>
+          <strong>{{ item.total|money }} тг</strong>
+          <small>{{ item.percent }}%</small>
+        </div>
+      {% empty %}
+        <p class="empty">Данных за период пока нет.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

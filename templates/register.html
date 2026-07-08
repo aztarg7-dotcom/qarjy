@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<section class="signup-shell">
+  <div class="signup-card">
+    <p class="eyebrow">Новый пользователь</p>
+    <h1>Создать аккаунт</h1>
+    <p class="signup-lead">Запускайте учет расходов за минуту: сайт сам подберет категорию, а Telegram-бот сохранит траты из обычного сообщения.</p>
+
+    <form method="post" class="form-stack signup-form">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" with form=form %}
+      <button class="primary-action full" type="submit">Зарегистрироваться</button>
+    </form>
+
+    <div class="trust-note">
+      <span class="trust-icon">✓</span>
+      <span>Ваши записи видите только вы. Админский обзор доступен только superuser.</span>
+    </div>
+
+    <p class="muted signup-switch">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+  </div>
+
+  <aside class="signup-preview" aria-label="Пример личного кабинета">
+    <div class="preview-topline">
+      <span class="status-chip">Готово к работе</span>
+      <span class="preview-date">Июль 2026</span>
+    </div>
+
+    <div class="preview-total">
+      <span>Расходы за месяц</span>
+      <strong>48 700 тг</strong>
+    </div>
+
+    <div class="mini-chart" aria-hidden="true">
+      <span style="height: 42%"></span>
+      <span style="height: 76%"></span>
+      <span style="height: 58%"></span>
+      <span style="height: 88%"></span>
+      <span style="height: 64%"></span>
+      <span style="height: 48%"></span>
+      <span style="height: 72%"></span>
+    </div>
+
+    <div class="preview-section">
+      <div class="preview-heading">
+        <h2>Telegram-бот</h2>
+        <small>после регистрации</small>
+      </div>
+      <div class="chat-preview">
+        <div class="chat-bubble incoming">такси 1200</div>
+        <div class="chat-bubble outgoing">Проезд сохранен</div>
+        <div class="chat-bubble incoming">бургер 2500</div>
+        <div class="chat-bubble outgoing">Еда сохранена</div>
+      </div>
+    </div>
+
+    <div class="preview-section">
+      <div class="preview-heading">
+        <h2>Категории</h2>
+        <small>создаются автоматически</small>
+      </div>
+      <div class="category-chips">
+        <span><i class="chip-food"></i>Еда</span>
+        <span><i class="chip-home"></i>Дом</span>
+        <span><i class="chip-ride"></i>Проезд</span>
+      </div>
+    </div>
+  </aside>
+</section>
+{% endblock %}

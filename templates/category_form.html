@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Категория{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">Категория</p>
+  <h1>{% if category %}Изменить категорию{% else %}Создать категорию{% endif %}</h1>
+  <p class="muted">Ключевые слова помогают автоматически раскладывать расходы. Например: кафе, бургер, такси.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="primary-action full" type="submit">Сохранить категорию</button>
+  </form>
+</section>
+{% endblock %}

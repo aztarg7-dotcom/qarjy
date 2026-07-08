@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: finance-tracker
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "python manage.py migrate && gunicorn finance_tracker.wsgi:application"
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: TELEGRAM_AUTO_POLL
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: finance-tracker-db
+          property: connectionString
+
+databases:
+  - name: finance-tracker-db
+    plan: free

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить расход{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">Новый расход</p>
+  <h1>Добавить расход</h1>
+  <p class="muted">Запишите покупку, сумму и время. Если оставить категорию пустой, сервис попробует подобрать ее по названию.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="primary-action full" type="submit">Сохранить расход</button>
+  </form>
+</section>
+{% endblock %}

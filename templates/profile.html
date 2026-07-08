@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">Аккаунт</p>
+    <h1>{{ user.username }}</h1>
+    <p>Проверьте данные профиля и подключите Telegram, чтобы добавлять расходы прямо из чата.</p>
+  </div>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Профиль</h2>
+        <p>Основные данные пользователя.</p>
+      </div>
+    </div>
+    <div class="profile-list">
+      <div class="profile-row">
+        <span>Email</span>
+        <strong>{{ user.email|default:"не указан" }}</strong>
+      </div>
+      <div class="profile-row">
+        <span>Подписка</span>
+        <strong>{% if profile.is_subscription_active %}активна{% else %}не активна{% endif %}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Telegram</h2>
+        <p>Привяжите бота один раз и отправляйте ему расходы текстом.</p>
+      </div>
+    </div>
+    {% if profile.telegram_chat_id %}
+      <div class="profile-list">
+        <div class="profile-row">
+          <span>Статус</span>
+          <strong>Telegram привязан</strong>
+        </div>
+        <div class="profile-row">
+          <span>Username</span>
+          <strong>@{{ profile.telegram_username|default:"без username" }}</strong>
+        </div>
+      </div>
+      <a class="primary-action" href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">Открыть бота</a>
+    {% else %}
+      <p class="muted">Отправьте эту команду своему Telegram-боту:</p>
+      <code class="code-block">/start {{ profile.telegram_link_code }}</code>
+      <a class="primary-action" href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">Открыть бота</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

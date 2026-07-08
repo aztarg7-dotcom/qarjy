@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{% if goal %}Изменить цель{% else %}Новая цель{% endif %}{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">Цель</p>
+  <h1>{% if goal %}Изменить цель{% else %}Новая цель{% endif %}</h1>
+  <p class="muted">Укажите сумму цели и сколько уже накоплено. Прогресс посчитается автоматически.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="primary-action full" type="submit">Сохранить цель</button>
+  </form>
+</section>
+{% endblock %}

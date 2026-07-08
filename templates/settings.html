@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">Настройки</p>
+    <h1>Настройки</h1>
+    <p>Профиль, Telegram-привязка и быстрый переход к категориям.</p>
+  </div>
+  <a class="primary-action" href="{% url 'category_list' %}">Категории</a>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Аккаунт</h2>
+        <p>{{ user.username }}</p>
+      </div>
+    </div>
+    <div class="profile-list">
+      <div class="profile-row">
+        <span>Email</span>
+        <strong>{{ user.email|default:"не указан" }}</strong>
+      </div>
+      <div class="profile-row">
+        <span>Зарплата</span>
+        <strong>{{ profile.monthly_salary }} тг</strong>
+      </div>
+      <div class="profile-row">
+        <span>Подписка</span>
+        <strong>{% if profile.is_subscription_active %}активна{% else %}не активна{% endif %}</strong>
+      </div>
+    </div>
+    <form class="form-stack" method="post" action="{% url 'salary_update' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% include "includes/form_fields.html" with form=salary_form %}
+      <button class="primary-action full" type="submit">Сохранить зарплату</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Telegram</h2>
+        <p>Команда для привязки бота.</p>
+      </div>
+    </div>
+    {% if profile.telegram_chat_id %}
+      <p class="muted">Telegram уже привязан: @{{ profile.telegram_username|default:"без username" }}</p>
+    {% else %}
+      <code class="code-block">/start {{ profile.telegram_link_code }}</code>
+    {% endif %}
+    <a class="primary-action" href="{% url 'open_telegram_bot' %}" target="_blank" rel="noopener">Открыть бота</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Категории</h2>
+      <p>Используются для автокатегоризации расходов.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'category_create' %}">+ Новая</a>
+  </div>
+  <div class="table-list">
+    {% for category in categories %}
+      <article class="category-item">
+        <span class="dot large" style="background: {{ category.color }}"></span>
+        <div>
+          <strong>{{ category.name }}</strong>
+          <span>{{ category.expense_count }} расходов</span>
+        </div>
+        <a class="secondary-action" href="{% url 'category_update' category.pk %}">Изменить</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

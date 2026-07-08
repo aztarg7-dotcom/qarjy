@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Бюджеты{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="intro-copy">
+    <p class="eyebrow">План</p>
+    <h1>Бюджеты</h1>
+    <p>Задайте плановый лимит сами, а приложение покажет, сколько уже потрачено.</p>
+  </div>
+  <div class="inline-actions">
+    <a class="secondary-action" href="{% url 'category_list' %}">Настроить категории</a>
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="stat-card budget-limit-card">
+    <form method="post" class="budget-limit-form">
+      {% csrf_token %}
+      <label for="{{ budget_form.monthly_budget_limit.id_for_label }}">Плановый лимит</label>
+      {{ budget_form.monthly_budget_limit }}
+      <button type="submit">Сохранить</button>
+    </form>
+  </article>
+  <article class="stat-card">
+    <span>Остаток по плану</span>
+    <strong>{{ budget_left|money }} тг</strong>
+  </article>
+</section>
+
+<section class="widget page-widget">
+  <div class="widget-title">
+    <h2>Категории бюджета</h2>
+    <span class="pill">{{ period_label }}</span>
+  </div>
+  {% if by_category %}
+    <div class="budget-list">
+      {% for item in by_category %}
+        <article class="budget-row">
+          <div>
+            <strong>{{ item.category__name|default:"Без категории" }}</strong>
+            <span>{{ item.total|money }} тг из {{ item.limit|money }} тг</span>
+          </div>
+          <div class="progress-track">
+            <span style="width: {{ item.used_percent }}%; background: {{ item.category__color|default:'#12b76a' }}"></span>
+          </div>
+          <strong>{{ item.used_percent }}%</strong>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Добавьте расходы, чтобы увидеть бюджет по категориям.</p>
+  {% endif %}
+</section>
+{% endblock %}

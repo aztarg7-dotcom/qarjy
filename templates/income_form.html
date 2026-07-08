@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить доход{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">Новый доход</p>
+  <h1>Добавить доход</h1>
+  <p class="muted">Запишите зарплату, подработку, перевод или любой другой доход.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="primary-action full" type="submit">Сохранить доход</button>
+  </form>
+</section>
+{% endblock %}
